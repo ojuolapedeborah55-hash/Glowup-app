@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GlowUp Coach</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#be185d" />
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: #fff5f7; color: #1f2937; padding-bottom: 85px; }
+    header { background: linear-gradient(135deg, #be185d, #ec4899); color: white; padding: 20px; text-align: center; border-bottom-left-radius: 22px; border-bottom-right-radius: 22px; }
+    header h1 { margin: 0; font-size: 1.4rem; }
+    header p { margin: 4px 0 0; font-size: 0.85rem; opacity: 0.9; }
+    .container { padding: 16px; max-width: 500px; margin: auto; }
+    .card { background: white; border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .card h3 { margin: 0 0 6px; font-size: 1.05rem; color: #be185d; }
+    .sub { font-size: 0.85rem; color: #6b7280; margin-bottom: 12px; }
+    .timer-box { display: flex; align-items: center; justify-content: space-between; background: #fdf2f8; padding: 12px; border-radius: 12px; }
+    .time { font-size: 1.6rem; font-weight: bold; color: #be185d; }
+    button { background: #be185d; color: white; border: none; padding: 10px 14px; border-radius: 10px; font-weight: 600; cursor: pointer; }
+    button.secondary { background: #fce7f3; color: #be185d; }
+    .task { display: flex; align-items: center; padding: 10px 0; border-bottom: 1px solid #f3f4f6; }
+    .task:last-child { border-bottom: none; }
+    .task input { width: 20px; height: 20px; margin-right: 12px; accent-color: #be185d; }
+    .task.done span { text-decoration: line-through; color: #9ca3af; }
+    select { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #f9a8d4; margin-bottom: 10px; font-size: 0.95rem; }
+    .result-box { background: #fdf2f8; padding: 12px; border-radius: 10px; font-size: 0.9rem; line-height: 1.4; }
+    .water-row { display: flex; align-items: center; justify-content: space-between; }
+    nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; display: flex; border-top: 1px solid #f3f4f6; padding: 8px 0; }
+    nav button { flex: 1; background: none; color: #6b7280; font-size: 0.8rem; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; }
+    nav button.active { color: #be185d; font-weight: bold; }
+    .hidden { display: none; }
+    .pro-badge { background: #fef3c7; color: #92400e; padding: 4px 8px; border-radius: 8px; font-size: 0.75rem; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>✨ Natural Glow-Up Coach</h1>
+  <p id="streakText">Daily Streak: 0 tasks done today</p>
+</header>
+
+<div class="container">
+
+  <!-- FACE TAB -->
+  <div id="tab-face">
+    <div class="card">
+      <h3>💆‍♀️ 3-Min Lymphatic Drainage Timer</h3>
+      <p class="sub" id="faceStep">Step 1: Sweep gently from chin up to your ears.</p>
+      <div class="timer-box">
+        <span class="time" id="faceTime">03:00</span>
+        <div>
+          <button onclick="toggleTimer('face', 180)">Start / Pause</button>
+          <button class="secondary" onclick="resetTimer('face', 180)">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🌸 Daily Face, Lash & Lip Checklist</h3>
+      <div class="task"><input type="checkbox" id="f1" onchange="saveTasks()"><span>Morning gentle cleanse + Sunscreen</span></div>
+      <div class="task"><input type="checkbox" id="f2" onchange="saveTasks()"><span>Apply castor/peptide oil to lashes & brows</span></div>
+      <div class="task"><input type="checkbox" id="f3" onchange="saveTasks()"><span>Exfoliate lips & apply thick lip balm</span></div>
+      <div class="task"><input type="checkbox" id="f4" onchange="saveTasks()"><span>Night wash + moisturizer (no sleeping in dirt)</span></div>
+    </div>
+  </div>
+
+  <!-- HAIR TAB -->
+  <div id="tab-hair" class="hidden">
+    <div class="card">
+      <h3>💇‍♀️ 4-Min Scalp Blood-Flow Timer</h3>
+      <p class="sub">Use your finger pads (not nails) in slow circles to wake up hair roots.</p>
+      <div class="timer-box">
+        <span class="time" id="hairTime">04:00</span>
+        <div>
+          <button onclick="toggleTimer('hair', 240)">Start / Pause</button>
+          <button class="secondary" onclick="resetTimer('hair', 240)">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🪞 Face-Shape Hairstyle Matcher</h3>
+      <p class="sub">Pick your face shape to see the best styles for you:</p>
+      <select id="faceShape" onchange="showHairAdvice()">
+        <option value="oval">Oval Face (Balanced forehead & jaw)</option>
+        <option value="round">Round Face (Soft cheeks, equal width/length)</option>
+        <option value="square">Square Face (Strong, sharp jawline)</option>
+        <option value="heart">Heart Face (Wider forehead, pointed chin)</option>
+      </select>
+      <div class="result-box" id="hairAdvice">
+        <strong>Best Styles:</strong> Almost anything works! Try long layers, middle parts, or sleek buns to show off your symmetry.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🌿 Hair Growth Habits</h3>
+      <div class="task"><input type="checkbox" id="h1" onchange="saveTasks()"><span>Oil scalp (Rosemary + Carrier oil) 2x/week</span></div>
+      <div class="task"><input type="checkbox" id="h2" onchange="saveTasks()"><span>Sleep with satin bonnet or silk pillowcase</span></div>
+      <div class="task"><input type="checkbox" id="h3" onchange="saveTasks()"><span>Low-tension protective style (no tight edges)</span></div>
+    </div>
+  </div>
+
+  <!-- BODY TAB -->
+  <div id="tab-body" class="hidden">
+    <div class="card">
+      <h3>🧘‍♀️ 90-Sec Posture Alignment Reset</h3>
+      <p class="sub">Stand against a wall: touch heels, glutes, shoulders, and back of head.</p>
+      <div class="timer-box">
+        <span class="time" id="bodyTime">01:30</span>
+        <div>
+          <button onclick="toggleTimer('body', 90)">Start / Pause</button>
+          <button class="secondary" onclick="resetTimer('body', 90)">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>💧 Daily Water Tracker (Goal: 8 Cups)</h3>
+      <div class="water-row">
+        <span class="time" id="waterCount">0 / 8 Cups</span>
+        <div>
+          <button onclick="changeWater(1)">+1 Cup</button>
+          <button class="secondary" onclick="changeWater(-1)">-</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🥗 Clean Eating & Body Goals</h3>
+      <div class="task"><input type="checkbox" id="b1" onchange="saveTasks()"><span>Eat 1 high-protein whole-food meal</span></div>
+      <div class="task"><input type="checkbox" id="b2" onchange="saveTasks()"><span>Eat fruits or leafy greens today</span></div>
+      <div class="task"><input type="checkbox" id="b3" onchange="saveTasks()"><span>30 mins walking, stretching, or workout</span></div>
+    </div>
+  </div>
+
+  <!-- PRO / EARN TAB -->
+  <div id="tab-pro" class="hidden">
+    <div class="card">
+      <span class="pro-badge">GLOW-UP PRO</span>
+      <h3 style="margin-top:8px;">👑 Unlock Your 30-Day Glow-Up Blueprint</h3>
+      <p class="sub">Get custom meal plans, weekly hair wash calendars, and advanced facial sculpting routines.</p>
+      <!-- Replace the link below with your real Paystack or Flutterwave payment link later -->
+      <button style="width:100%; padding:14px; font-size:1rem;" onclick="alert('Connect your free Paystack or Flutterwave payment link here to start receiving Naira payments!')">
+        Unlock Pro — ₦2,000
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<nav>
+  <button class="active" id="nav-face" onclick="switchTab('face')">✨<br>Face</button>
+  <button id="nav-hair" onclick="switchTab('hair')">💇‍♀️<br>Hair</button>
+  <button id="nav-body" onclick="switchTab('body')">🧘‍♀️<br>Body</button>
+  <button id="nav-pro" onclick="switchTab('pro')">👑<br>Pro</button>
+</nav>
+
+<script>
+  // Navigation
+  function switchTab(tab) {
+    ['face', 'hair', 'body', 'pro'].forEach(t => {
+      document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+      document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+    });
+  }
+
+  // Timers
+  const timers = {};
+  function toggleTimer(name, defaultSec) {
+    if (!timers[name]) timers[name] = { left: defaultSec, interval: null };
+    if (timers[name].interval) {
+      clearInterval(timers[name].interval);
+      timers[name].interval = null;
+    } else {
+      timers[name].interval = setInterval(() => {
+        if (timers[name].left > 0) {
+          timers[name].left--;
+          updateTimerUI(name, timers[name].left);
+        } else {
+          clearInterval(timers[name].interval);
+          timers[name].interval = null;
+          alert('Routine complete! Great job staying consistent.');
+        }
+      }, 1000);
+    }
+  }
+
+  function resetTimer(name, defaultSec) {
+    if (timers[name] && timers[name].interval) clearInterval(timers[name].interval);
+    timers[name] = { left: defaultSec, interval: null };
+    updateTimerUI(name, defaultSec);
+  }
+
+  function updateTimerUI(name, sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    document.getElementById(name + 'Time').textContent = `${m}:${s}`;
+    if (name === 'face') {
+      const stepEl = document.getElementById('faceStep');
+      if (sec > 120) stepEl.textContent = "Step 1: Sweep gently from chin up to your ears.";
+      else if (sec > 60) stepEl.textContent = "Step 2: Sweep under cheekbones outward toward temples.";
+      else stepEl.textContent = "Step 3: Gently drain down the sides of your neck.";
+    }
+  }
+
+  // Hair Advice
+  function showHairAdvice() {
+    const shape = document.getElementById('faceShape').value;
+    const advice = {
+      oval: "<strong>Best Styles:</strong> Almost anything works! Try long layers, middle parts, or sleek buns to show off your symmetry.",
+      round: "<strong>Best Styles:</strong> Deep side parts, long face-framing layers below the chin, and high buns add height and slim cheeks.",
+      square: "<strong>Best Styles:</strong> Soft curtain bangs, wispy edges, and wavy textures soften a sharp jawline.",
+      heart: "<strong>Best Styles:</strong> Chin-length bobs, side-swept bangs, and volume at the ends balance a wider forehead."
+    };
+    document.getElementById('hairAdvice').innerHTML = advice[shape];
+  }
+
+  // Water Tracker
+  let water = parseInt(localStorage.getItem('glow_water') || '0');
+  document.getElementById('waterCount').textContent = `${water} / 8 Cups`;
+  function changeWater(delta) {
+    water = Math.max(0, Math.min(12, water + delta));
+    localStorage.setItem('glow_water', water);
+    document.getElementById('waterCount').textContent = `${water} / 8 Cups`;
+  }
+
+  // Save Checkboxes Offline
+  const taskIds = ['f1','f2','f3','f4','h1','h2','h3','b1','b2','b3'];
+  function saveTasks() {
+    let doneCount = 0;
+    taskIds.forEach(id => {
+      const el = document.getElementById(id);
+      localStorage.setItem('glow_' + id, el.checked);
+      el.parentElement.classList.toggle('done', el.checked);
+      if (el.checked) doneCount++;
+    });
+    document.getElementById('streakText').textContent = `Daily Progress: ${doneCount} / ${taskIds.length} habits done`;
+  }
+  taskIds.forEach(id => {
+    const saved = localStorage.getItem('glow_' + id) === 'true';
+    document.getElementById(id).checked = saved;
+  });
+  saveTasks();
+
+  // Register Offline App Worker
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
+</body>
+</html>
